@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ shop_name }} - Pay</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 30px;
+            background: #f7f7f7;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 360px;
+            margin: auto;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        input {
+            font-size: 20px;
+            padding: 10px;
+            width: 140px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 14px 24px;
+            background: #16a34a;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .fallback {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h2>{{ shop_name }}</h2>
+
+        {% if amount %}
+        <p>Amount to pay: <strong>₹{{ amount }}</strong></p>
+        <p style="font-size: 13px; color: #666;">Order Ref: {{ order_id }}</p>
+        <a class="btn" href="{{ upi_link }}">Pay ₹{{ amount }} with UPI</a>
+        <p><a href="/">Change amount</a></p>
+        {% else %}
+        <form action="/pay" method="GET">
+            <p>Enter amount (₹):</p>
+            <input type="number" name="amount" min="1" placeholder="100" required>
+            <br>
+            <button class="btn" type="submit">Continue</button>
+        </form>
+        {% endif %}
+
+        <div class="fallback">
+            <hr>
+            <p>UPI app didn't open? Copy UPI ID: <strong>{{ upi_id }}</strong></p>
+            <p>No internet? Dial <strong>*99#</strong></p>
+        </div>
+    </div>
+</body>
+
+</html>

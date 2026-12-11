@@ -55,15 +55,29 @@
     <div class="card">
         <h2>{{ shop_name }}</h2>
 
-        {% if amount %}
+        {% if claimed_order %}
+        <p style="color: #16a34a; font-weight: bold;">Thank you! Payment marked for verification.</p>
+        <p style="font-size: 13px; color: #666;">Show this Order Ref to the shopkeeper: <strong>{{ claimed_order
+                }}</strong></p>
+        <a class="btn" href="/">New Payment</a>
+
+        {% elif amount %}
         <p>Amount to pay: <strong>₹{{ amount }}</strong></p>
         <p style="font-size: 13px; color: #666;">Order Ref: {{ order_id }}</p>
         <a class="btn" href="{{ upi_link }}">Pay ₹{{ amount }} with UPI</a>
+
+        <form action="/claimed/{{ order_id }}" method="POST">
+            <button class="btn" style="background: #2563eb;" type="submit">I Have Completed Payment</button>
+        </form>
         <p><a href="/">Change amount</a></p>
+
         {% else %}
+        {% if error %}
+        <p style="color: #b91c1c;">{{ error }}</p>
+        {% endif %}
         <form action="/pay" method="GET">
             <p>Enter amount (₹):</p>
-            <input type="number" name="amount" min="1" placeholder="100" required>
+            <input type="number" name="amount" min="1" step="any" placeholder="100" required>
             <br>
             <button class="btn" type="submit">Continue</button>
         </form>
@@ -71,9 +85,29 @@
 
         <div class="fallback">
             <hr>
-            <p>UPI app didn't open? Copy UPI ID: <strong>{{ upi_id }}</strong></p>
-            <p>No internet? Dial <strong>*99#</strong></p>
+            <p>UPI app didn't open? UPI ID: <strong id="upi-id">{{ upi_id }}</strong></p>
+            <button type="button" onclick="navigator.clipboard.writeText('{{ upi_id }}'); this.innerText='Copied!';">
+                Copy UPI ID
+            </button>
+
+            <details
+                style="margin-top: 15px; text-align: left; background: #f1f5f9; padding: 12px; border-radius: 8px;">
+                <summary style="cursor: pointer; font-weight: bold; color: #b91c1c;">
+                    No Internet? Pay Offline (*99# / 123PAY)
+                </summary>
+                <p style="margin-top: 10px;"><strong>Option 1: USSD (*99# — works on basic signal, no data)</strong></p>
+                <ol style="padding-left: 18px; margin: 6px 0;">
+                    <li>Tap <a href="tel:*99%23"><strong>Dial *99#</strong></a> on your phone.</li>
+                    <li>Select <strong>1 (Send Money)</strong> → <strong>3 (UPI ID)</strong>.</li>
+                    <li>Enter UPI ID: <strong>{{ upi_id }}</strong></li>
+                    <li>Enter amount{% if amount %} (<strong>₹{{ amount }}</strong>){% endif %} and your UPI PIN.</li>
+                </ol>
+                <p style="margin-top: 8px;"><strong>Option 2: UPI 123PAY (Voice Call)</strong><br>
+                    Call <strong>080-45163666</strong> from your bank-linked number and follow the voice instructions.
+                </p>
+            </details>
         </div>
+
     </div>
 </body>
 

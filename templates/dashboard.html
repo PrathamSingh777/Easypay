@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{{ shop_name }} - Dashboard</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            background: #f7f7f7;
+        }
+
+        .wrap {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .poster-box {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .poster-box input {
+            padding: 8px;
+            margin-right: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #1e293b;
+            color: white;
+        }
+
+        .paid {
+            color: green;
+            font-weight: bold;
+        }
+
+        .claimed {
+            color: #2563eb;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        button {
+            padding: 8px 14px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <h2 style="text-align: center;">{{ shop_name }} — Shopkeeper Dashboard</h2>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div>Total Collected</div>
+                <h3>₹{{ total_paid or 0 }}</h3>
+            </div>
+            <div class="stat-card">
+                <div>Needs Verification</div>
+                <h3>{{ pending_count }}</h3>
+            </div>
+        </div>
+
+        <div class="poster-box">
+            <strong>Generate Printable Wi-Fi + Fallback QR Poster</strong>
+            <form action="/generate-poster" method="POST" style="margin-top: 10px;">
+                <input type="text" name="ssid" placeholder="Shop Wi-Fi Name" required>
+                <input type="text" name="password" placeholder="Wi-Fi Password" required>
+                <button type="submit" style="background: #1e293b;">Download Poster PNG</button>
+            </form>
+        </div>
+
+        <table>
+            <tr>
+                <th>Order ID</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Time</th>
+                <th>Action</th>
+            </tr>
+            {% for order in orders %}
+            <tr>
+                <td>{{ order.order_id }}</td>
+                <td>₹{{ order.amount }}</td>
+                <td class="{{ order.status }}">{{ order.status }}</td>
+                <td>{{ order.created_at }}</td>
+                <td>
+                    {% if order.status != 'paid' %}
+                    <form action="/mark-paid/{{ order.order_id }}" method="POST">
+                        <button type="submit">Mark Paid</button>
+                    </form>
+                    {% else %}
+                    ✓ Done
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    <script>
+        setInterval(() => {
+            if (document.activeElement.tagName !== "INPUT") {
+                location.reload();
+            }
+        }, 10000);
+    </script>
+
+</body>
+
+</html>

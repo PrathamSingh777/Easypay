@@ -11,3 +11,4 @@ __pycache__/
 # Generated QR images (may contain Wi-Fi passwords)
 *.png
 
+*.db
